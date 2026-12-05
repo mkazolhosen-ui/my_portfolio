@@ -1,11 +1,54 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSiteContent } from '../content/contentContext'
 import useHeroIntro from '../hooks/useHeroIntro'
 
 export default function Hero() {
   const { content } = useSiteContent()
   const ref = useRef<HTMLElement>(null)
+  const [typedFocus, setTypedFocus] = useState('')
   useHeroIntro(ref)
+
+  useEffect(() => {
+    const focusLines = [
+      'CYBERSECURITY  /  SOFTWARE  /  CREATIVE TECH',
+      'BUILDING SECURE, IMMERSIVE WEB EXPERIENCES',
+      'LEARNING  /  BUILDING  /  EXPLORING',
+    ]
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTypedFocus(focusLines[0])
+      return
+    }
+
+    let lineIndex = 0
+    let charIndex = 0
+    let deleting = false
+    let timer = 0
+
+    const tick = () => {
+      const line = focusLines[lineIndex]
+      charIndex += deleting ? -1 : 1
+      setTypedFocus(line.slice(0, charIndex))
+
+      if (!deleting && charIndex === line.length) {
+        deleting = true
+        timer = window.setTimeout(tick, 1800)
+        return
+      }
+
+      if (deleting && charIndex === 0) {
+        deleting = false
+        lineIndex = (lineIndex + 1) % focusLines.length
+        timer = window.setTimeout(tick, 350)
+        return
+      }
+
+      timer = window.setTimeout(tick, deleting ? 28 : 52)
+    }
+
+    timer = window.setTimeout(tick, 450)
+
+    return () => window.clearTimeout(timer)
+  }, [])
 
   return (
     <section ref={ref} id="top" className="hero" aria-labelledby="hero-title">
@@ -21,6 +64,10 @@ export default function Hero() {
         </h1>
 
         <p className="hero__tagline">“{content.tagline}”</p>
+        <p className="hero__typewriter" aria-label="Cybersecurity, software, creative technology">
+          <span aria-hidden="true">{typedFocus}</span>
+        </p>
+
         <p className="hero__intro">{content.intro}</p>
 
         <div className="hero__actions">

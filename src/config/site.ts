@@ -48,7 +48,7 @@ export const site = {
 
   about: {
     paragraphs: [
-      'I am a computer science student drawn to the point where security, software, and creative technology meet.',
+      'I am a computer science student drawn to the point where security, software, and creative technology meet. I am also interested in AI engineering and quantum physics.',
       'I like understanding how systems work, how they break, and how they can be made more resilient, while also building things that feel alive in the browser.',
       // TODO: Replace or extend with your own story. Keep it truthful.
     ],
@@ -56,6 +56,8 @@ export const site = {
       'Cybersecurity fundamentals',
       'Software development',
       'Immersive web experiences',
+      'AI engineering',
+      'Quantum physics',
     ],
   },
 

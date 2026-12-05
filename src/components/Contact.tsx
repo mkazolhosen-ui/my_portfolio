@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSiteContent } from '../content/contentContext'
+import ContactForm from './ContactForm'
 import Section from './Section'
 
 export default function Contact() {
@@ -47,6 +48,8 @@ export default function Contact() {
             </div>
           </div>
         )}
+
+        <ContactForm />
 
         {others.length > 0 && (
           <ul className="contact__links" role="list">

@@ -261,6 +261,34 @@
   color: var(--text);
 }
 
+.hero__typewriter {
+  min-height: 1.6em;
+  margin-top: 0.65rem;
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 1.5vw, 0.9rem);
+  letter-spacing: 0.12em;
+}
+
+.hero__typewriter span::after {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.35em;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: typewriter-caret 0.8s steps(2, start) infinite;
+}
+
+@keyframes typewriter-caret {
+  to { visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__typewriter span::after { animation: none; }
+}
+
 .hero__intro {
   margin-top: 1rem;
   max-width: 38rem;
@@ -309,12 +337,12 @@
 /* ---------- Sections ---------- */
 .section {
   position: relative;
-  padding-block: clamp(5rem, 12vw, 9rem);
+  padding-block: clamp(2.5rem, 7vh, 5rem);
   border-top: 1px solid var(--line);
 }
 
 .section__header {
-  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
 }
 
 .section__title {

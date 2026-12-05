@@ -45,6 +45,7 @@ The package scripts include `dev`, `build`, `lint`, and `preview`. No test scrip
 - **Implemented (code), Needs Verification (browser):** Core knowledge reveals use built-in facts, node-facing checks, collision-aware placement, animated tethers, and a small limit on simultaneously visible labels. Loading facts from Supabase is not implemented.
 - **Partially Implemented:** GSAP scroll-linked core poses and staggered section reveals exist; the broader planned cinematic transitions are not evidenced as complete.
 - **Implemented (code):** Project cards, skill cards/constellation, and contact links. Contact supports opening a `mailto:` link and copying its address; there is no message-submission form.
+- **Implemented (code), locally browser-checked:** Projects has a full-width 3D card stage with a project selector/details bar on wide WebGL-capable screens. Narrow screens and `?stage=off` use the glass-styled plain cards; their hover tilt remains enabled on desktop. LIVE/SOURCE links derive from project URLs. The stage uses CSS star layers and glow; the six-second twinkle respects reduced motion. The November 30 local check verified the 899 px fallback, `?stage=off` card tilt, the six-second animation, and its reduced-motion override. Real-device, deployed-site, and throttled-performance checks remain outstanding.
 - **Partially Implemented:** Reduced-motion behavior and basic keyboard/screen-reader affordances exist. A configurable accessibility-controls panel is not present.
 - **Implemented (code), Needs Verification (live):** Admin sign-in, access-state UI, dashboard counts, and editors for site text, projects, skill groups, and contact links. Source includes create/edit/delete, publish toggles, and ordering operations; successful use against the deployed database has not been verified.
 - **Implemented (code), Needs Verification (real devices, deployed site):** Cinematic 3D name intro: hexagon tiles fall, collide and bounce, then converge into the hero title, followed by a light sweep and a dissolve into the HTML title while the core fades in. Skippable with click, tap, Esc or Space; skipped for reduced motion, without WebGL, and on repeat visits in production. The owner reported it working in a desktop browser on October 26, 2026, and reported no problems in a phone-size browser view or with reduced motion emulated. Testing on a real phone and on the deployed site has not been done.
@@ -53,7 +54,7 @@ The package scripts include `dev`, `build`, `lint`, and `preview`. No test scrip
   - **Data sources:** Public content comes from the existing content context; knowledge uses the core's same built-in 46 facts in 10 categories; education/labs are local profile data. Profile education and labs are currently empty.
   - **Security:** Commands use predefined handlers in a Map (no eval or shell execution), with React-rendered output and HTTP(S)/mailto link validation.
   - **Verification status:** No new dependencies were added beyond the documented stack. `npm run build`, `npm run lint`, and the terminal source search for Supabase/environment access were verified; browser checks were owner-reported, not independently run for this update. No screen-reader test has been done.
-- **Planned:** 3D project universe; learning timeline; contact form with email delivery.
+- **Planned:** Learning timeline; contact form with email delivery.
 - **Partially Implemented / Planned:** Performance measures include lazy loading the scene/admin app, reduced particle counts on narrow screens, and reduced-motion handling. Further performance optimization and measured device testing remain planned.
 
 ## 5. Supabase architecture and access
@@ -79,24 +80,26 @@ The package scripts include `dev`, `build`, `lint`, and `preview`. No test scrip
 
 The code includes an overview dashboard and navigation to Hero, About, Projects, Skills, Contact text, and Links editors. Project, skills, and links APIs include CRUD/publish/reorder operations. UI route checks are not the security boundary; the SQL RLS policies are intended to enforce permissions.
 
-**TypeScript/build:** `npm run build` passed on November 8, 2026 (711 modules). Output: Terminal 15.21 kB (5.08 kB gzip), index 572.52 kB, and SceneCanvas 1,008.26 kB. Vite still warns about large chunks; index and SceneCanvas sizes were unchanged across the successive SIGNAL builds recorded during Chat 3. No pre-SIGNAL size was recorded.
+**TypeScript/build:** `npm run build` passed on November 30, 2026 (728 modules). Output: Terminal 15.21 kB (5.08 kB gzip), index 582.29 kB, and React Three Fiber 915.50 kB. Vite still warns about chunks larger than 500 kB.
 
-**Lint/runtime:** `npm run lint` passed on November 8, 2026 with no errors. **Needs Verification (owner-reported browser checks):** The owner reported passing browser checklists after each stage and a final pass covering production preview, offline fallback content, matching content, a temporary unsafe link, keyboard-only navigation, and a real phone. The phone model/browser and whether matching content used live Supabase or fallback data are unknown. Admin behavior requiring a configured Supabase instance remains unverified.
+**Lint/runtime:** `npm run lint` passed on November 30, 2026 with no errors. A local browser check verified the project fallback at 899 px and with `?stage=off`, including nonzero tilt values on hover; the star animation runs for 6 seconds and stops for reduced motion. The browser also logged a Three.js deprecation warning and a WebGL precision warning; the latter appeared with `?stage=off` too. See Section 9 for the exact text. Admin behavior requiring a configured Supabase instance remains unverified.
 
 ## 7. Latest verified commands and results
 
-- **November 8, 2026 — `npm run build`:** passed; 711 modules. Terminal 15.21 kB (5.08 kB gzip), index 572.52 kB, SceneCanvas 1,008.26 kB. Vite reported a large-chunk warning.
-- **November 8, 2026 — `npm run lint`:** passed, no errors.
+- **November 30, 2026 — `npm run build`:** passed; 728 modules. Terminal 15.21 kB (5.08 kB gzip), index 582.29 kB, React Three Fiber 915.50 kB. Vite reported chunks above 500 kB.
+- **November 30, 2026 — `npm run lint`:** passed, no errors.
+- **November 30, 2026 — local browser checks:** At 899 px, five plain project cards rendered with no universe stage. At 1280 px with `?stage=off`, five plain cards rendered with no universe stage; hovering a card set `--rx` to `4.20deg` and `--ry` to `5.60deg`. At 1097 × 768 with `de` selected, clicking the visible `htyhe` card selected project 4. The default wide layout rendered its 3D canvas and starfield. The star pseudo-element used `universe-twinkle` with a 6 s duration; with reduced motion it had no animation and opacity `0.6`. No throttled tests or real-device/deployed-site checks were run.
+- **November 30, 2026 — benchmark cleanup:** removed `BenchPanel`, its `?bench=1` flag, and its styles. A source-code search found no remaining references.
 - **November 8, 2026 — source search:** no `supabase` or `import.meta.env` references in `src/terminal/`.
 - **November 8, 2026 — Needs Verification (owner-reported browser checks):** reported pass; see Section 6 for scope and unknown details.
-- **Browser checks:** owner-reported, not independently verified. **Admin and live Supabase checks:** not verified.
+- **Earlier final browser checklist:** owner-reported, not independently verified; today's checks were on the local dev server, not production. **Admin and live Supabase checks:** not verified.
 
 ## 8. Planned features
 
 - [x] 3D name assembly with physics-like collisions
 - [ ] Cinematic scroll transitions beyond the current core poses/reveals
 - [x] Interactive cybersecurity terminal (SIGNAL)
-- [ ] 3D project universe
+- [x] 3D project universe
 - [ ] Learning timeline
 - [ ] Admin content management expansion/polish
 - [ ] Contact form with email delivery
@@ -109,6 +112,16 @@ The code includes an overview dashboard and navigation to Hero, About, Projects,
 
 - **Needs Verification:** The nonempty admin provisioning script assumes its target account already exists in Supabase Auth. Whether it has been run and whether the live allowlist and database policies are correct remain unknown.
 - The Vite large-chunk warning remains present in the current production build, but its impact on the live site is not yet measured.
+- **Needs Investigation (local browser console, November 30, 2026):** `THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.`
+- **Needs Investigation (local browser console, November 30, 2026):** The WebGL precision warning below also appeared with `?stage=off`. The source and effect are not established.
+
+  ```text
+  THREE.WebGLProgram: Program Info Log: (210,86-138): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+  (209,39-65): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+  (210,87-113): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+  (209,39-65): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+  (210,87-113): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+  ```
 - Starter project descriptions explicitly contain placeholder copy; contact details in the local configuration are blank.
 - Live Supabase and admin behavior remain unverified; do not infer either from SIGNAL's owner-reported browser pass.
 - **Needs Verification (owner-reported browser checks):** the reported final pass's phone model/browser and whether matching content came from live Supabase or local fallback were not recorded. Screen-reader behavior is untested; long polite live-region output may be verbose. Tab completes command names only, Ctrl+L may be intercepted by some browsers (the `clear` command remains available), and the boot sequence replays on every page load. Education and labs are empty until populated in `src/terminal/profileData.ts`; project descriptions and contact links reflect published content, including starter placeholders.
@@ -122,22 +135,21 @@ The code includes an overview dashboard and navigation to Hero, About, Projects,
 2. Replace starter portfolio copy and configure real project/contact content; confirm the published public view.
 3. Run `npm run lint` and browser smoke tests; capture actual errors/results.
 4. Investigate the reported Vite chunk warning and measure performance before optimizing.
-5. Build the project universe, learning timeline, contact email workflow, accessibility controls, and enhanced name/scroll effects. The terminal item is done.
+5. Build the learning timeline, contact email workflow, accessibility controls, and enhanced name/scroll effects. The project universe and terminal items are done.
 
 ### Five-chat roadmap
 
 1. Project foundation and Supabase/admin stabilisation (done)
 2. Cinematic 3D name assembly (done)
 3. Interactive cybersecurity terminal (done)
-4. 3D project universe and scroll animations (next)
-5. Final optimization and deployment
+4. 3D project universe and scroll animations (done)
+5. Final optimization and deployment (next)
 
 ### Chat 4 handoff
 
-- Inspect the current code before changes. `SECTION_POSES` includes a `signal` pose between `skills` and `contact`; `.signal__panel` is in the knowledge keep-out selectors and core-drag ignore list.
-- The SIGNAL panel has a fixed height so lazy loading does not shift scroll-trigger positions. Existing `REVEAL_GROUPS` are in `src/hooks/useScrollChoreography.ts`.
-- New interactive elements or sections added in Chat 4 must be added to the core-drag ignore list and the knowledge keep-out selectors. Adding or reordering sections also means updating site.nav, the section eyebrow numbers, and SECTION_POSES.
-- Preserve the name assembly and SIGNAL behavior while implementing the next roadmap item. Avoid changes to their code unless required and verified.
+- The project universe is implemented in [src/universe/](./src/universe/); [Projects.tsx](./src/components/Projects.tsx) selects the wide WebGL explorer or the plain-card fallback. `?stage=off` forces the plain cards for desktop fallback/tilt checks.
+- Build and lint passed on November 30, 2026. A local browser check covered the starfield/reduced-motion behavior, narrow fallback, and desktop fallback tilt. Do not treat these as real-device, deployed-site, or throttled-performance results.
+- The local browser logged the warnings recorded in Section 9. The WebGL precision warning appeared with `?stage=off`; its source has not been traced.
 
 ## 11. Instructions for future AI assistants
 
@@ -153,3 +165,4 @@ The code includes an overview dashboard and navigation to Hero, About, Projects,
 - **October 26, 2026:** Added the 3D name assembly intro (`introState.ts`, `nameTargets.ts`, `NameAssembly.tsx`), the hero intro gating in `useHeroIntro.ts`, the core fade-in in `CyberCore.tsx`, and intro styles in `scene.css`. Desktop behaviour confirmed by the owner; real phones and the deployed site not yet verified.
 - **November 6, 2026:** Added core knowledge reveals backed by built-in facts, refined tether/label motion, disabled mouse tilt and particle parallax, and updated orbit-ring motion. `npm run build` and `npm run lint` passed; browser and live Supabase behavior remain unverified.
 - **November 8, 2026:** Added the SIGNAL terminal and documented its command/data boundaries, verification status, limitations, and Chat 4 handoff. Build and lint passed; SIGNAL browser checks were owner-reported. Supabase/admin verification remains outstanding.
+- **November 30, 2026:** Completed the project universe status update, verified the local fallback/starfield checks, and removed the optional benchmark panel. Build and lint passed; throttled, real-device, and deployed-site checks remain outstanding. Recorded two local console warnings, including the WebGL precision warning reproduced with `?stage=off`.

@@ -3,11 +3,11 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 import { useIntroStatus } from '../scene/introState'
-import BenchPanel, { type BenchMode } from './BenchPanel'
 import PerfReadout from './PerfReadout'
 import type { ProjectIdentity } from './projectIdentity'
+import type { CardInfo } from './universeLayout'
 import StageErrorBoundary from './StageErrorBoundary'
-import { BENCH_ENABLED, LOW_POWER, PERF_ENABLED, STAGE_OFF } from './universeFlags'
+import { LOW_POWER, PERF_ENABLED } from './universeFlags'
 import { universeState, type QualityTier } from './universeState'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -21,6 +21,8 @@ const LOAD_MARGIN = '600px 0px'
 interface UniverseStageProps {
   /** One identity (shape, tint, rings...) per project, in list order. */
   identities: ProjectIdentity[]
+  /** Title and kind per project, in list order, drawn on the cards. */
+  cards: CardInfo[]
   /** Index of the selected project, or null. */
   selected: number | null
   /** Project titles in list order, for the hover tooltip. */
@@ -49,6 +51,7 @@ function Message({ children }: { children: string }) {
  */
 export default function UniverseStage({
   identities,
+  cards,
   selected,
   titles,
   liveUrls,
@@ -64,15 +67,13 @@ export default function UniverseStage({
   const [near, setNear] = useState(noObserver)
   const [visible, setVisible] = useState(noObserver)
   const [hovered, setHovered] = useState<number | null>(null)
-  // Only ever changed by the benchmark (?bench=1): normal, paused (still loaded) or removed.
-  const [benchMode, setBenchMode] = useState<BenchMode>('normal')
   // How much the stage is holding back (see universeQuality.ts). Shown in the ?perf=1 readout.
   const [quality, setQuality] = useState<QualityTier>(LOW_POWER ? 2 : 0)
   const tip = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const element = frame.current
-    if (!element || noObserver || STAGE_OFF) return
+    if (!element || noObserver) return
 
     // One observer decides when to load (early), the other when to draw (only while visible).
     const loader = new IntersectionObserver(
@@ -100,7 +101,7 @@ export default function UniverseStage({
   // position in both directions. No pinning, and the page keeps scrolling normally.
   useEffect(() => {
     const element = frame.current
-    if (!element || STAGE_OFF) return
+    if (!element) return
     if (reducedMotion) {
       universeState.entrance = 1
       return
@@ -126,24 +127,22 @@ export default function UniverseStage({
   }, [reducedMotion])
 
   // The stage waits until the name intro is finished, so the two never compete.
-  const mounted = !STAGE_OFF && near && intro === 'done' && benchMode !== 'off'
-  const drawing = visible && benchMode !== 'paused'
+  const mounted = near && intro === 'done'
+  const drawing = visible
 
-  const stageState = STAGE_OFF
-    ? 'off'
-    : !mounted
-      ? 'not loaded'
-      : !drawing
-        ? 'paused'
-        : reducedMotion
-          ? 'still'
-          : quality === 2
-            ? LOW_POWER
-              ? 'calm (forced)'
-              : 'calm (auto)'
-            : quality === 1
-              ? 'drawing (low res)'
-              : 'drawing'
+  const stageState = !mounted
+    ? 'not loaded'
+    : !drawing
+      ? 'paused'
+      : reducedMotion
+        ? 'still'
+        : quality === 2
+          ? LOW_POWER
+            ? 'calm (forced)'
+            : 'calm (auto)'
+          : quality === 1
+            ? 'drawing (low res)'
+            : 'drawing'
 
   // The tooltip follows the mouse. It is moved directly, so moving the mouse never re-renders anything.
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
@@ -158,22 +157,20 @@ export default function UniverseStage({
 
   return (
     <>
-      {(PERF_ENABLED || BENCH_ENABLED) && <PerfReadout state={stageState} />}
-      {BENCH_ENABLED && <BenchPanel stageVisible={visible} onMode={setBenchMode} />}
+      {PERF_ENABLED && <PerfReadout state={stageState} />}
       <div
         ref={frame}
         className={`universe__frame${hovered !== null ? ' is-hover' : ''}`}
         onPointerMove={onPointerMove}
       >
-        {STAGE_OFF ? (
-          <Message>3D stage switched off (?stage=off)</Message>
-        ) : mounted ? (
+        {mounted ? (
           <StageErrorBoundary
             fallback={<Message>3D view unavailable. The project list shows everything.</Message>}
           >
             <Suspense fallback={null}>
               <UniverseCanvas
                 identities={identities}
+                cards={cards}
                 selected={selected}
                 active={drawing}
                 reducedMotion={reducedMotion}

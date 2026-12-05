@@ -16,6 +16,7 @@ const REVEAL_GROUPS = [
   '.skill',
   '.contact__message',
   '.contact__cta',
+  '.contactform',
   '.contact__links li',
   '.contact__empty',
 ]

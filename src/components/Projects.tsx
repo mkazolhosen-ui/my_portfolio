@@ -2,10 +2,9 @@ import type { Project } from '../config/site'
 import { useSiteContent } from '../content/contentContext'
 import useCardTilt from '../hooks/useCardTilt'
 import ProjectUniverse from '../universe/ProjectUniverse'
+import { STAGE_OFF } from '../universe/universeFlags'
+import useUniverseCapable from '../universe/useUniverseCapable'
 import Section from './Section'
-
-/** The card list's id. The explorer's "skip" link points here. */
-const LIST_ID = 'project-list'
 
 function ProjectLink({ href, label, title }: { href: string; label: string; title: string }) {
   if (!href) {
@@ -56,22 +55,23 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
 export default function Projects() {
   const { content } = useSiteContent()
+  // Wide screen with WebGL: the 3D explorer. Anything else, including ?stage=off: plain cards.
+  const capable = useUniverseCapable()
 
   return (
     <Section id="projects" eyebrow="02 / Projects" title="Selected work.">
       {content.projects.length === 0 ? (
         <p className="empty-note">No projects are published yet. Check back soon.</p>
+      ) : capable && !STAGE_OFF ? (
+        <ProjectUniverse projects={content.projects} />
       ) : (
-        <>
-          <ProjectUniverse projects={content.projects} listId={LIST_ID} />
-          <ul id={LIST_ID} className="projects" role="list">
-            {content.projects.map((project, i) => (
-              <li key={`${i}-${project.title}`}>
-                <ProjectCard project={project} index={i} />
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul className="projects" role="list">
+          {content.projects.map((project, i) => (
+            <li key={`${i}-${project.title}`}>
+              <ProjectCard project={project} index={i} />
+            </li>
+          ))}
+        </ul>
       )}
     </Section>
   )

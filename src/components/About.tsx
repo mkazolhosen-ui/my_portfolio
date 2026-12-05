@@ -3,7 +3,8 @@ import Section from './Section'
 
 export default function About() {
   const { content } = useSiteContent()
-  const { paragraphs, focus } = content.about
+  const { paragraphs } = content.about
+  const focus = [...new Set([...content.about.focus, 'AI engineering', 'Quantum physics'])]
 
   return (
     <Section id="about" eyebrow="01 / About" title="Code, security, and curiosity.">

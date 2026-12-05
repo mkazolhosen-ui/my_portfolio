@@ -1,16 +1,23 @@
 import type { Project } from '../config/site'
+import { ARCHETYPE_COUNT, ARCHETYPE_SHAPE, getProjectArchetype, type Archetype } from './projectArchetype'
 
 /*
  * A project's 3D look comes from its own stable key, never from its position in the list.
  * Reordering, publishing or unpublishing other projects therefore never changes it.
  *
+ * The object itself is chosen from the project's own words when they name a subject (see
+ * projectArchetype.ts); otherwise a shape is picked from the key. Either way the rest of the look
+ * (tint, orbit rings, tilt, spin) comes from the key, so it is stable too.
+ *
  * This file must not import Three.js: it lives in the main bundle, and the 3D code is loaded later.
  */
 
-/** How many different shapes exist. Must match the shape list in projectShapes.ts. */
-export const SHAPE_COUNT = 14
+/** How many purely decorative shapes exist. Must match the generic builders in projectShapes.ts. */
+export const GENERIC_SHAPE_COUNT = 14
+/** How many shapes exist in total: the generic ones, then one per subject. */
+export const SHAPE_COUNT = GENERIC_SHAPE_COUNT + ARCHETYPE_COUNT
 /**
- * When true, projects that would end up with the same shape are given different ones
+ * When true, projects that would end up with the same decorative shape are given different ones
  * (as long as there are enough shapes). See getProjectIdentities below for how this stays stable.
  */
 const AVOID_SHAPE_REPEATS = true
@@ -31,6 +38,8 @@ export interface ProjectIdentity {
   tiltY: number
   /** Slow spin, in radians per second. Can be negative (spins the other way). */
   spin: number
+  /** The subject the object stands for, or null when the project's text names none. */
+  archetype: Archetype | null
 }
 
 /** FNV-1a: turns any text into the same 32-bit number every time. */
@@ -62,25 +71,41 @@ export function projectKey(project: Project): string {
   return project.id ? `id:${project.id}` : `title:${project.title.trim().toLowerCase()}`
 }
 
-/** One project's look on its own: its preferred shape, tint, rings, tilt and spin. */
+/** One project's look on its own: its shape, tint, rings, tilt and spin. */
 export function getProjectIdentity(project: Project): ProjectIdentity {
   const key = projectKey(project)
   // Each property takes its own value from the sequence, so two projects that share a shape
   // still tend to differ in tint, rings, tilt and spin.
   const next = sequence(hashText(key))
+  const archetype = getProjectArchetype(project)
 
-  const shape = Math.floor(next() * SHAPE_COUNT)
+  if (archetype) {
+    const tint = Math.floor(next() * TINT_COUNT)
+    // Subject objects are meant to be recognised: little or no orbit ring, a slight tilt only,
+    // and a slow turn so the silhouette stays readable.
+    const rings = (next() < 0.7 ? 0 : 1) as 0 | 1
+    const tiltX = (next() - 0.5) * 0.5
+    const tiltY = (next() - 0.5) * 0.6
+    const spin = (0.1 + next() * 0.16) * (next() < 0.5 ? -1 : 1)
+    return { key, shape: ARCHETYPE_SHAPE[archetype], tint, rings, tiltX, tiltY, spin, archetype }
+  }
+
+  const shape = Math.floor(next() * GENERIC_SHAPE_COUNT)
   const tint = Math.floor(next() * TINT_COUNT)
   const rings = Math.floor(next() * 3) as 0 | 1 | 2
   const tiltX = next() * Math.PI
   const tiltY = next() * Math.PI
   const spin = (0.15 + next() * 0.3) * (next() < 0.5 ? -1 : 1)
 
-  return { key, shape, tint, rings, tiltX, tiltY, spin }
+  return { key, shape, tint, rings, tiltX, tiltY, spin, archetype: null }
 }
 
 /**
  * The look of every project in the list, in list order.
+ *
+ * A subject shape belongs to the project's content, so it is never moved: two projects with the
+ * same subject share the shape (their tint, rings and motion still differ). Only the decorative
+ * shapes are spread out, so that no two projects look alike for no reason:
  *
  * Each project has a preferred shape from its own key. If two projects prefer the same shape, the
  * one with the lower priority moves to the next free shape. Priority comes from the projects' keys,
@@ -93,6 +118,14 @@ export function getProjectIdentities(projects: Project[]): ProjectIdentity[] {
   const preferred = projects.map(getProjectIdentity)
   if (!AVOID_SHAPE_REPEATS) return preferred
 
+  const result = preferred.slice()
+  const taken = new Set<number>()
+
+  // Subject shapes are content, not decoration: claim them first and leave them alone.
+  preferred.forEach((identity) => {
+    if (identity.archetype) taken.add(identity.shape)
+  })
+
   const order = preferred
     .map((_, index) => index)
     .sort((a, b) => {
@@ -102,15 +135,22 @@ export function getProjectIdentities(projects: Project[]): ProjectIdentity[] {
       return a - b
     })
 
-  const result = preferred.slice()
-  const taken = new Set<number>()
   for (const index of order) {
-    // With more projects than shapes, repeats are unavoidable: start a fresh round.
-    if (taken.size >= SHAPE_COUNT) taken.clear()
-    let shape = preferred[index].shape
-    while (taken.has(shape)) shape = (shape + 1) % SHAPE_COUNT
+    const identity = preferred[index]
+    if (identity.archetype) continue
+    // With more projects than decorative shapes, repeats are unavoidable: start a fresh round.
+    if (taken.size >= SHAPE_COUNT) {
+      for (const claimed of preferred) if (claimed.archetype) taken.add(claimed.shape)
+      // Keep the subject shapes claimed; only release the decorative ones.
+      taken.forEach((shape) => {
+        if (shape < GENERIC_SHAPE_COUNT) taken.delete(shape)
+      })
+    }
+    let shape = identity.shape
+    // Stay inside the decorative range: a hashed project must never land on a subject shape.
+    while (taken.has(shape)) shape = (shape + 1) % GENERIC_SHAPE_COUNT
     taken.add(shape)
-    result[index] = { ...preferred[index], shape }
+    result[index] = { ...identity, shape }
   }
   return result
 }

@@ -1,50 +1,27 @@
 /* Project universe: the interactive project explorer.
-   A framed 3D stage on the left, a selector and a detail panel on the right.
-   It only renders on wide screens with WebGL, so nothing here needs a phone layout. */
+   A full-width 3D stage of cards, with a bar underneath that holds a numbered strip and the
+   selected project's details. It only renders on wide screens with WebGL (see Projects.tsx),
+   so nothing here needs a phone layout. */
 
 .universe {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 1.25rem;
-  /* Fixed height, so selecting a project never moves the rest of the page or the scroll triggers. */
-  height: 32rem;
-  height: clamp(28rem, 64svh, 36rem);
-  margin-bottom: clamp(2rem, 5vw, 3.5rem);
-}
-
-/* ---------- Skip link: hidden until it gets keyboard focus ---------- */
-.universe__skip:not(:focus) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-
-.universe__skip:focus {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 3;
-  padding: 0.5rem 0.9rem;
-  border-radius: 8px;
-  background: var(--cyan);
-  color: #00131a;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
+  gap: 1rem;
 }
 
 /* ---------- Stage frame (holds the 3D canvas) ---------- */
 .universe__stage {
   position: relative;
+  /* Fixed height, so selecting a project never moves the rest of the page or the scroll triggers. */
+  height: 26rem;
+  height: clamp(24rem, 56svh, 33rem);
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: linear-gradient(160deg, rgba(10, 22, 38, 0.7), rgba(2, 5, 11, 0.55));
+  background:
+    radial-gradient(55% 60% at 50% 70%, rgba(39, 232, 255, 0.1), transparent 70%),
+    radial-gradient(40% 50% at 85% 10%, rgba(80, 140, 255, 0.08), transparent 70%),
+    linear-gradient(160deg, rgba(10, 22, 38, 0.7), rgba(2, 5, 11, 0.55));
   box-shadow: 0 0 44px -22px rgba(39, 232, 255, 0.45);
 }
 
@@ -87,6 +64,69 @@
   mask-image: radial-gradient(80% 90% at 50% 50%, #000 25%, transparent 80%);
 }
 
+/* Faint stars behind the cards. Plain CSS: no 3D work, nothing for the GPU to redraw each frame.
+   The ::before layer is still. The ::after layer fades slowly in and out (only opacity changes). */
+.universe__stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.universe__stars::before,
+.universe__stars::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.universe__stars::before {
+  background-image:
+    radial-gradient(1.4px 1.4px at 6% 18%, rgba(159, 212, 255, 0.85), transparent 100%),
+    radial-gradient(1px 1px at 11% 71%, rgba(159, 212, 255, 0.7), transparent 100%),
+    radial-gradient(1.2px 1.2px at 19% 38%, rgba(232, 244, 255, 0.8), transparent 100%),
+    radial-gradient(1px 1px at 27% 86%, rgba(159, 212, 255, 0.6), transparent 100%),
+    radial-gradient(1.4px 1.4px at 33% 12%, rgba(232, 244, 255, 0.85), transparent 100%),
+    radial-gradient(1px 1px at 41% 58%, rgba(159, 212, 255, 0.6), transparent 100%),
+    radial-gradient(1.2px 1.2px at 52% 9%, rgba(159, 212, 255, 0.8), transparent 100%),
+    radial-gradient(1px 1px at 58% 91%, rgba(232, 244, 255, 0.7), transparent 100%),
+    radial-gradient(1.4px 1.4px at 67% 33%, rgba(159, 212, 255, 0.85), transparent 100%),
+    radial-gradient(1px 1px at 74% 76%, rgba(159, 212, 255, 0.6), transparent 100%),
+    radial-gradient(1.2px 1.2px at 81% 17%, rgba(232, 244, 255, 0.8), transparent 100%),
+    radial-gradient(1px 1px at 88% 52%, rgba(159, 212, 255, 0.7), transparent 100%),
+    radial-gradient(1.4px 1.4px at 94% 84%, rgba(159, 212, 255, 0.8), transparent 100%),
+    radial-gradient(1px 1px at 97% 26%, rgba(232, 244, 255, 0.6), transparent 100%);
+}
+
+.universe__stars::after {
+  background-image:
+    radial-gradient(1.6px 1.6px at 9% 47%, rgba(39, 232, 255, 0.9), transparent 100%),
+    radial-gradient(1.6px 1.6px at 23% 22%, rgba(39, 232, 255, 0.8), transparent 100%),
+    radial-gradient(1.6px 1.6px at 36% 73%, rgba(159, 212, 255, 0.9), transparent 100%),
+    radial-gradient(1.6px 1.6px at 47% 31%, rgba(39, 232, 255, 0.8), transparent 100%),
+    radial-gradient(1.6px 1.6px at 63% 64%, rgba(159, 212, 255, 0.9), transparent 100%),
+    radial-gradient(1.6px 1.6px at 71% 14%, rgba(39, 232, 255, 0.8), transparent 100%),
+    radial-gradient(1.6px 1.6px at 84% 41%, rgba(159, 212, 255, 0.9), transparent 100%),
+    radial-gradient(1.6px 1.6px at 92% 68%, rgba(39, 232, 255, 0.8), transparent 100%);
+  animation: universe-twinkle 6s ease-in-out infinite;
+}
+
+@keyframes universe-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .universe__stars::after {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
 /* The canvas fills the frame and takes the mouse. Vertical swipes still scroll the page, and the
    wheel is never captured, so natural scrolling is untouched. */
 .universe__frame,
@@ -103,7 +143,7 @@
   cursor: pointer;
 }
 
-/* Project name next to the mouse while it is over a node */
+/* Project name next to the mouse while it is over a card */
 .universe__tip {
   position: absolute;
   top: 0;
@@ -179,13 +219,15 @@
   pointer-events: none;
 }
 
-/* ---------- Side panel ---------- */
-.universe__panel {
+/* ---------- Bottom bar: number strip and details ---------- */
+.universe__bar {
   display: flex;
   flex-direction: column;
+  gap: 0.5rem;
+  /* Fixed height, so choosing a project never moves anything below it. */
+  height: 14rem;
   min-width: 0;
-  min-height: 0;
-  padding: 1rem;
+  padding: 0.7rem 1rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -193,82 +235,63 @@
   backdrop-filter: blur(14px);
 }
 
-/* The project selector. With many projects it scrolls inside itself instead of growing. */
-.universe__list {
+/* The numbered buttons: one per project. With very many projects the strip scrolls sideways. */
+.universe__strip {
   flex: none;
-  display: grid;
-  gap: 0.25rem;
-  max-height: 16rem;
+  display: flex;
+  gap: 0.35rem;
   /* A little room so the focus ring is not clipped at the edges. */
   padding: 4px;
-  overflow-y: auto;
+  overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
 
-.universe__item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 0.2rem 0.9rem;
-  width: 100%;
-  min-height: 44px;
-  padding: 0.55rem 0.85rem;
-  text-align: left;
+.universe__dot {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 0.7rem;
   cursor: pointer;
   background: transparent;
-  border: 1px solid transparent;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  transition: border-color 0.25s ease, background 0.25s ease;
-}
-
-.universe__item:hover {
-  border-color: var(--line);
-  background: rgba(39, 232, 255, 0.05);
-}
-
-.universe__item[aria-pressed='true'] {
-  border-color: var(--line-strong);
-  background: linear-gradient(160deg, rgba(39, 232, 255, 0.14), transparent 65%);
-}
-
-.universe__item-index {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.universe__dot:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.universe__dot[aria-pressed='true'] {
+  border-color: var(--cyan);
+  background: linear-gradient(160deg, rgba(39, 232, 255, 0.16), transparent 70%);
   color: var(--cyan);
 }
 
-.universe__item-title {
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+@media (pointer: coarse) {
+  .universe__dot {
+    min-height: 44px;
+  }
 }
 
-.universe__item-kind {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-/* ---------- Detail area ---------- */
+/* ---------- Details ---------- */
 .universe__detail {
-  display: flex;
   flex: 1;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem 1.5rem;
   min-height: 0;
-  margin-top: 0.9rem;
-  padding-top: 0.9rem;
+  padding-top: 0.7rem;
   border-top: 1px solid var(--line);
 }
 
-/* Long descriptions scroll here, and the buttons below stay in view. */
+/* Long descriptions scroll here, and the buttons beside it stay in view. */
 .universe__detail-body {
-  flex: 1;
   min-height: 0;
   padding-right: 0.4rem;
   overflow-y: auto;
@@ -279,6 +302,13 @@
 .universe__hint {
   color: var(--muted);
   font-size: 0.98rem;
+}
+
+.universe__headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
 }
 
 .universe__kicker {
@@ -297,37 +327,24 @@
 }
 
 .universe__title {
-  margin-top: 0.5rem;
-  font-size: 1.45rem;
+  font-size: 1.35rem;
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
 .universe__desc {
-  margin-top: 0.8rem;
+  margin-top: 0.4rem;
   color: var(--muted);
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   overflow-wrap: anywhere;
-}
-
-.universe__tagblock {
-  margin-top: 1.2rem;
-}
-
-.universe__sublabel {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .universe__tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.5rem;
+  margin-top: 0.7rem;
 }
 
 .universe__tags li {
@@ -339,43 +356,70 @@
   color: var(--ice);
 }
 
+/* The two links sit at the end of the headline row, so they are visible without scrolling the
+   description. Live is the filled one; Source is the quiet outline beside it, because the card in
+   the stage only ever opens the live site. */
 .universe__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1.2rem;
-  margin-top: 1.2rem;
+  gap: 0.5rem 0.6rem;
+  margin-left: auto;
 }
 
 .universe__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgba(39, 232, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(39, 232, 255, 0.08);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--cyan);
+  white-space: nowrap;
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .universe__link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  border-color: var(--cyan);
+  background: rgba(39, 232, 255, 0.18);
+}
+
+.universe__link--quiet {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ice);
+}
+
+.universe__link--quiet:hover {
+  border-color: var(--ice);
+  background: rgba(159, 212, 255, 0.12);
+}
+
+/* Not a link: this project has no live version yet. */
+.universe__link--pending {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--muted);
 }
 
 @media (pointer: coarse) {
   .universe__link {
-    display: inline-flex;
-    align-items: center;
     min-height: 44px;
   }
 }
 
-/* Previous / Next / Back stay pinned under the scrolling text. */
+/* Previous / Next / Back sit to the right of the text and stay in view. */
 .universe__nav {
   display: flex;
-  flex: none;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.9rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
+  align-content: flex-start;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  max-width: 24rem;
 }
 
 .universe__nav .btn {
@@ -386,52 +430,25 @@
   cursor: pointer;
 }
 
-.universe__back {
-  margin-left: auto;
+/* ---------- Plain project cards (phones and browsers without WebGL) ----------
+   Same glass look as the 3D cards: a dark translucent body, a sheen from the top left, a bright
+   top edge and a corner bracket. No blur on purpose: these cards are what phones see, and blurring
+   over the fixed 3D background is costly there. This file loads after refine.css, so it wins. */
+.project {
+  border-color: var(--line-strong);
+  background: linear-gradient(160deg, rgba(159, 212, 255, 0.12), rgba(8, 20, 36, 0.7) 42%);
+  box-shadow: inset 0 1px 0 rgba(159, 212, 255, 0.2);
 }
 
-@media (max-width: 1099px) {
-  .universe {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-/* Benchmark panel, only with ?bench=1 */
-.universe__bench {
-  position: fixed;
-  left: 8px;
-  bottom: 96px;
-  z-index: 60;
-  max-width: min(92vw, 46rem);
-  padding: 0.5rem 0.7rem;
-  background: rgba(0, 0, 0, 0.88);
-  border: 1px solid #666;
-}
-
-.universe__bench-buttons {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.universe__bench button {
-  padding: 0.35rem 0.8rem;
-  font: 12px/1.2 Consolas, monospace;
-  color: #fff;
-  cursor: pointer;
-  background: #1d3b4d;
-  border: 1px solid #5fd8ff;
-  border-radius: 4px;
-}
-
-.universe__bench button:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.universe__bench pre {
-  margin: 0;
-  font: 11px/1.45 Consolas, monospace;
-  color: #fff;
-  white-space: pre-wrap;
+.project::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--cyan);
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  pointer-events: none;
 }

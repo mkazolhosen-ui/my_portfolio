@@ -249,3 +249,140 @@
     text-shadow: 0 0 16px rgba(2, 5, 11, 0.95), 0 1px 3px rgba(2, 5, 11, 0.85);
   }
 }
+
+/* ---------- Contact form ---------- */
+.contactform {
+  position: relative;
+  display: grid;
+  gap: 1.3rem;
+  padding: clamp(1.3rem, 4vw, 2.2rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgba(10, 22, 38, 0.8), rgba(2, 5, 11, 0.7));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 44px -22px rgba(39, 232, 255, 0.45);
+}
+
+.contactform__title {
+  margin-top: 0.5rem;
+  font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.contactform__field {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.contactform__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.contactform__input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+  font-size: 1rem; /* 16px or larger stops iOS from zooming on focus */
+  color: var(--text);
+  background: rgba(2, 5, 11, 0.6);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.contactform__input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.contactform__input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.contactform__input[aria-invalid='true'] {
+  border-color: #ff6b7a;
+}
+
+.contactform__input:disabled {
+  opacity: 0.6;
+}
+
+.contactform__select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.6rem;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--cyan) 50%),
+    linear-gradient(135deg, var(--cyan) 50%, transparent 50%);
+  background-position:
+    calc(100% - 22px) 50%,
+    calc(100% - 16px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.contactform__select option {
+  background: #06101c;
+  color: var(--text);
+}
+
+.contactform__area {
+  min-height: 9rem;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.contactform__counter {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.contactform__error {
+  font-size: 0.85rem;
+  color: #ff9aa5;
+}
+
+/* Honeypot: off screen, not display:none (some bots skip hidden fields) */
+.contactform__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contactform__submit {
+  width: 100%;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.contactform__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.contactform__status {
+  min-height: 1.5em;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--cyan);
+}
+
+.contactform__status--error {
+  letter-spacing: 0.02em;
+  color: #ffc2c8;
+}
